@@ -1,7 +1,8 @@
 .PHONY: build test race vet verify
+COMMANDS := sah sah-policy sah-backup sah-metrics sah-verify
 build:
 	mkdir -p bin
-	go build -mod=mod -o bin/sah ./cmd/sah
+	set -e; for cmd in $(COMMANDS); do go build -mod=mod -o bin/$$cmd ./cmd/$$cmd; done
 test:
 	go test -mod=mod ./...
 race:
