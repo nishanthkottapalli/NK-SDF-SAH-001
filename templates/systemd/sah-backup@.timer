@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily SAH PostgreSQL backup for %i
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=SAH PostgreSQL logical backup for %i
+
+[Service]
+Type=oneshot
+UMask=0077
+EnvironmentFile=%h/.config/sah/backup-%i.env
+ExecStart=%h/.local/bin/sah-backup postgres %i
+TimeoutStartSec=2h
