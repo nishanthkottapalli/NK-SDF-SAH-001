@@ -1,0 +1,1 @@
+{"Host":{"MemoryMiB":8192,"CPUPercent":400,"Pids":4096},"Reserve":{"MemoryMiB":2048,"CPUPercent":100,"Pids":512},"Existing":[],"Candidate":{"Name":"koop","Resources":{"MemoryMiB":1536,"CPUPercent":200,"Pids":384}}}
