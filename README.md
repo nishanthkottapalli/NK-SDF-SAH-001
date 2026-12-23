@@ -1,52 +1,44 @@
 # NK-SDF-SAH-001 — Secure Application Host
 
-Development branch v0.1.0. Linux-native infrastructure platform with
-OpenResty instead of Caddy. NOT production qualified.
+v0.8.0 development snapshot. **Not production ready.**
+This is cumulative work across eight separate development branches.
+OpenResty is the sole ingress target; no Caddy dependency.
 
-## Build and plan
-
-Requires Go 1.23+ on Linux. Run `make verify` (downloads pinned direct
-dependencies; go.sum and transitive lock review remain pending).
-`bin/sah plan examples/application.json` prints Quadlets, required secrets,
-service name and OpenResty configuration. Initial format is strict JSON.
-
-## Deploy on a disposable Debian 13 host
-
-Install Podman 5.x, crun, uidmap, passt, systemd user session support and
-OpenResty. Create a dedicated non-root application account with disjoint
-subuid/subgid allocations; enable linger as administrator. Log into that
-account and verify rootless and cgroup v2 via `podman info`. Install the
-binary under `~/.local/bin/sah` and copy templates/systemd/sah.service to
-`~/.config/systemd/user/sah.service`. Run:
+## Build and inspect
+Requires Linux, Go 1.23+, make and network access to Go modules.
 ```sh
-systemctl --user daemon-reload
-systemctl --user enable --now sah.service
+make verify
+bin/sah validate examples/application.json
+bin/sah plan examples/application.json
 ```
-The gRPC socket is private to the account (0600). The per-account SQLite WAL
-registry records deployment intents and results. A successful apply records
-"started", not externally verified readiness. No global account registry yet.
+The first GitHub Actions checkout failed before tests; a successful build
+and live installation have not been confirmed. Dependency checksums must
+be generated and reviewed before release.
 
-Build or pull a compatible non-root app image in that account; change the
-example image, domain and unused host port. The app must listen on 8080,
-use /data if needed and read DATABASE_PASSWORD_FILE if postgres is enabled.
+## Deploy only on disposable infrastructure
+Read docs/deployment.md and docs/ingress.md.
+Use a dedicated non-root account, prepare trusted tools, run the host doctor
+and installer. Prepare application image, DNS, credentials and free host port.
+Use an app that reads DATABASE_PASSWORD_FILE and listens on the manifest port.
+For the example:
 ```sh
 openssl rand -hex 32 | podman secret create sah-koop-db-admin -
 openssl rand -hex 32 | podman secret create sah-koop-db-app -
 bin/sah apply examples/application.json
 bin/sah status
-systemctl --user status sah-koop-app.service
-curl http://127.0.0.1:18001/
 ```
-Database initialisation creates a non-superuser application role.
-Credential changes do not rotate an already-initialised database.
-Preserve persistent volumes. Changed manifests are rejected.
+The registry records "started", not readiness. Changed manifests are refused.
+Operator-assisted OpenResty TLS is described in the ingress guide.
+Keep the original application data and do not test with confidential files.
 
-See [OpenResty ingress](docs/ingress.md) for operator-assisted TLS.
-Do not deploy sensitive workloads yet. Missing host manager, automatic ACME,
-cross-account isolation, health validation, transactional updates and live
-acceptance tests are release blockers. No Caddy dependencies.
+## Other cumulative tooling
+- sah-policy: offline resource budget check (not enforced in apply)
+- sandbox: policy/lease logic only; execution disabled
+- sah-backup: logical PostgreSQL capture to restic and isolated retrieval
+- sah-metrics: private RPC-backed registry metrics
+- sah-verify: explicit Cosign/Trivy preflight (not mandatory admission)
+- provisioning/: non-root host probe and installation
+- tests/acceptance/smoke.sh: limited existing-deployment checks
 
-## Branch policy
-Each version is cumulative. main stays unchanged until explicitly approved.
-A version branch is a development line, not proof of production readiness.
-See project-management/acceptance/v0.1.0.md.
+Read project-management/status.md, risks.md and acceptance/v0.*.0.md.
+Do not use this branch as evidence of production qualification.
