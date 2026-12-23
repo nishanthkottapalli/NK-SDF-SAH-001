@@ -1,0 +1,10 @@
+groups:
+  - name: sah_registry
+    rules:
+      - alert: SAHDeploymentFailed
+        expr: sum(sah_registry_applications{state=~"failed|interrupted"}) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "SAH registry contains a failed or interrupted deployment"
