@@ -1,0 +1,12 @@
+{
+  "apiVersion":"sah.nk/v1alpha1",
+  "name":"koop",
+  "image":"localhost/koop:0.1.0",
+  "port":8080,
+  "hostPort":18001,
+  "domain":"koop.example.org",
+  "memoryMiB":512,
+  "cpuQuotaPercent":100,
+  "pids":128,
+  "postgres":true
+}

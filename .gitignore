@@ -1,0 +1,6 @@
+/bin/
+/out/
+/coverage.out
+*.pem
+*.key
+.env
