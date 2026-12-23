@@ -39,7 +39,7 @@ Environment=POSTGRES_USER=sah_admin
 Environment=POSTGRES_DB=postgres
 Environment=POSTGRES_PASSWORD_FILE=/run/secrets/%s-db-admin
 Volume=%%h/.config/sah/%s/init-db.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
-HealthCmd=pg_isready -U sah_admin -d postgres
+HealthCmd=pg_isready -h 127.0.0.1 -U sah_admin -d postgres
 HealthInterval=10s
 HealthRetries=3
 HealthStartPeriod=30s

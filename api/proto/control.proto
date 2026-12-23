@@ -1,0 +1,8 @@
+syntax = "proto3";
+package sah.v1;
+import "google/protobuf/wrappers.proto";
+// JSON manifest encoded in StringValue; typed protobuf resources are planned.
+service Control {
+  rpc Apply(google.protobuf.StringValue) returns (google.protobuf.StringValue);
+  rpc Status(google.protobuf.StringValue) returns (google.protobuf.StringValue);
+}

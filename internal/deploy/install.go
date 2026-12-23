@@ -60,7 +60,8 @@ func writeNew(files map[string]string) error {
  }
  for _,k:=range keys {
  if e:=os.MkdirAll(filepath.Dir(k),0700);e!=nil{return e}
- f,e:=os.OpenFile(k,os.O_WRONLY|os.O_CREATE|os.O_EXCL,0600)
+ mode:=os.FileMode(0600);if filepath.Base(k)=="init-db.sh"{mode=0644}
+ f,e:=os.OpenFile(k,os.O_WRONLY|os.O_CREATE|os.O_EXCL,mode)
  if os.IsExist(e) {b,re:=os.ReadFile(k);if re==nil && bytes.Equal(b,[]byte(files[k])){continue};return fmt.Errorf("concurrent change: %s",k)}
  if e!=nil{return e}
  _,e=f.WriteString(files[k]);if e==nil{e=f.Sync()};ce:=f.Close();if e!=nil{return e};if ce!=nil{return ce}
