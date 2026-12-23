@@ -7,7 +7,8 @@ ExecStart=%h/.local/bin/sah serve
 Restart=on-failure
 RestartSec=5
 UMask=0077
-NoNewPrivileges=true
+# Podman may require setuid newuidmap/newgidmap. Do not apply
+# NoNewPrivileges to the host-side controller; apply it to app containers.
 
 [Install]
 WantedBy=default.target

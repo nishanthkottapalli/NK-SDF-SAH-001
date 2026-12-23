@@ -45,6 +45,7 @@ HealthRetries=3
 HealthStartPeriod=30s
 HealthOnFailure=kill
 Notify=healthy
+PodmanArgs=--memory=1g --cpus=1 --pids-limit=256
 
 [Service]
 Restart=on-failure
@@ -78,6 +79,7 @@ Network=%s-frontend.network
 PublishPort=127.0.0.1:%d:%d
 NoNewPrivileges=true
 DropCapability=ALL
+PodmanArgs=--memory=%dM --cpus=%s --pids-limit=%d
 
 [Service]
 Restart=always
@@ -89,7 +91,7 @@ TasksMax=%d
 
 [Install]
 WantedBy=default.target
-`,n,dbDep,a.Image,n,dbArgs,n,a.HostPort,a.Port,a.MemoryMiB,a.CPUQuotaPercent,a.Pids)
+`,n,dbDep,a.Image,n,dbArgs,n,a.HostPort,a.Port,a.MemoryMiB,fmt.Sprintf("%.2f",float64(a.CPUQuotaPercent)/100),a.Pids,a.MemoryMiB,a.CPUQuotaPercent,a.Pids)
  p.Proxy=fmt.Sprintf(`# Install using the documented privileged ingress procedure.
 server {
     listen 80;
